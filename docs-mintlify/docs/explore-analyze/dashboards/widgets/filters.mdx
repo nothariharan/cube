@@ -184,14 +184,9 @@ Allowing `is` allows every kind of `is` value: a day, a week, a month, a
 quarter or a year. So allowing only `is` keeps viewers from picking a range,
 but they can still pick a day instead of a month.
 
-A value with an operator the filter doesn't allow doesn't apply, and the filter
-shows its default value instead. This holds wherever the value comes from: a
-link, a [parent control](/docs/explore-analyze/dashboards/widgets/parent-controls)'s
-preset, a dashboard delivery or alert, a drill-through or an embedding
-application. A parent control's **Set to** offers only the allowed operators.
-The [Dashboard Agent][ref-dashboard-agent] leaves the filter as it is and tells
-the viewer which operators it allows. A link with `in_week` to `in_year` counts
-as `is`, and one with `not_in_week` to `not_in_year` as `is not`.
+A value with an operator the filter doesn't allow doesn't apply. If you allow
+only `is`, for example, the filter [ignores a range from a
+link](#operator-not-allowed).
 
 ### Open on the latest month with data {#open-on-the-latest-month-with-data}
 
@@ -556,9 +551,9 @@ month. A source with **Up to now**, **From now** or the **Now** preset uses the 
 list loads.
 
 Turning off **Enable facet** clears the sources you picked. When you delete a
-filter, it leaves every source picker it was picked in. If it was a faceted
-filter's last source, Cube turns off **Enable facet** on that faceted filter.
-**Undo** brings the deleted filter back into its source pickers.
+filter, it leaves every source picker it was picked in. **Undo** brings the
+deleted filter back into its source pickers. Deleting the last source you
+picked for a filter [turns off its **Enable facet**](#facet-turned-off).
 
 To see a faceted filter's sources, hover the facet icon on its title line. For
 viewers, the icon's tooltip counts **Hidden** sources instead of naming them. In
@@ -800,6 +795,33 @@ apply](/docs/explore-analyze/dashboards/widgets/parent-controls#presets-a-contro
 describes. To fix it, check the value or the measure and save the filter, or
 change the preset's **Set to** row.
 
+A preset also applies nothing to a time filter that doesn't allow its operator.
+See [A value doesn't apply to a time filter](#operator-not-allowed).
+
+### A value doesn't apply to a time filter {#operator-not-allowed}
+
+A time filter takes only values whose operator is checked in [**Allowed
+operators**](#allowed-operators). In a link, `in_week` to `in_year` count as
+`is`, and `not_in_week` to `not_in_year` as `is not`. What happens to any other
+value depends on where it comes from:
+
+- **A link or a drill-through:** the published dashboard opens with the filter on
+  its default value, and shows "Unable to filter by" and the field's title.
+- **An embedding application's
+  [`cube:action:set-filter`][ref-action-set-filter]:** the filter keeps the value
+  it has, and the dashboard shows the same message.
+- **A dashboard delivery or an alert:** the delivered dashboard, or the chart the
+  alert checks, uses the filter's default value.
+- **A [parent control](/docs/explore-analyze/dashboards/widgets/parent-controls)'s
+  preset:** the filter keeps the value it has.
+- **The [Dashboard Agent][ref-dashboard-agent]:** the filter keeps the value it
+  has, and the agent tells the viewer which operators the filter allows.
+
+To let the value apply, check its operator in **Allowed operators**. For a
+preset, you can instead change the operator in its **Set to** row. The dashboard
+builder doesn't warn you when a preset uses an operator you unchecked, so check
+your presets after you uncheck one.
+
 ### A Top N filter ranks by a removed measure
 
 When a filter ranks by a measure that is no longer in its semantic view, the
@@ -824,6 +846,13 @@ its title. Hover the warning icon next to it to see why:
   <img className="block dark:hidden" src="https://lgo0ecceic.ucarecd.net/fa74a1e2-fdd1-4121-86e5-f5c6afa3533c/-/format/auto/-/quality/smart/defaults-no-value-light.png" alt="Status filter showing No value applied, with its warning icon's tooltip saying the dimension returned no rows, next to a Created at filter set to 2015" />
   <img className="hidden dark:block" src="https://lgo0ecceic.ucarecd.net/f25394d1-2c70-4ab7-8266-8d185c340988/-/format/auto/-/quality/smart/defaults-no-value-dark.png" alt="Status filter showing No value applied, with its warning icon's tooltip saying the dimension returned no rows, next to a Created at filter set to 2015" />
 </Frame>
+
+### Enable facet is off after you delete a filter {#facet-turned-off}
+
+When you delete the last source you picked for a faceted filter, Cube turns off
+**Enable facet** on that filter, so other filters no longer narrow its list. To
+narrow it again, turn **Enable facet** back on. The source picker starts at
+**All**. To follow only some filters, pick them.
 
 ### A faceted filter isn't narrowed {#faceted-filter-not-narrowed}
 
