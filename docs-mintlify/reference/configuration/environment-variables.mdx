@@ -4741,8 +4741,9 @@ variable works only on Linux. Set it on every worker.
 The number of Iceberg queries, `ANALYZE` statements included, that a worker node runs at the same
 time. Each runs in a
 [select worker](#cubestore_select_workers) of its own, so queries can't use each other's memory,
-and one that runs out of it doesn't stop others. More queries wait on the router. The time
-spent waiting counts towards [`CUBESTORE_QUERY_TIMEOUT`](#cubestore_query_timeout), or for
+and one that runs out of it doesn't stop others. More queries wait on the router, and
+[short ones go first](/docs/pre-aggregations/iceberg-query-performance#run-queries-next-to-pre-aggregations).
+The time spent waiting counts towards [`CUBESTORE_QUERY_TIMEOUT`](#cubestore_query_timeout), or for
 `ANALYZE` towards [`CUBESTORE_IMPORT_JOB_TIMEOUT`](#cubestore_import_job_timeout).
 
 Queries over pre-aggregations go first: a select worker takes an Iceberg query only when none of
@@ -4868,7 +4869,9 @@ The number of writes that a worker node runs at the same time: `CREATE TABLE ...
 [`CUBESTORE_JOB_RUNNERS`](#cubestore_job_runners). If other jobs, such as imports and compaction,
 hold all job runners, the write waits until one is free. A write takes no select worker, with
 [an exception](/docs/pre-aggregations/iceberg-query-performance#limits-of-cube-store-tables).
-More writes wait on the router. The time spent waiting counts towards
+More writes wait on the router, and
+[short ones go first](/docs/pre-aggregations/iceberg-query-performance#run-queries-next-to-pre-aggregations).
+The time spent waiting counts towards
 [`CUBESTORE_IMPORT_JOB_TIMEOUT`](#cubestore_import_job_timeout).
 
 Raise it to build more pre-aggregations from Iceberg or Cube Store tables at the same time. Each query
